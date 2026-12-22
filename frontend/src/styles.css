@@ -1,0 +1,41 @@
+:root { --bg: #f4f6f5; --card: #fff; --ink: #14211b; --muted: #566a60; --accent: #0b6b45; --line: #d8e0dc; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 0 12px 32px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.05rem; margin: 8px 0; }
+button, input { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); padding: 8px 12px; }
+button { background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; }
+button.link { background: none; border: 0; color: var(--accent); text-decoration: underline; }
+input { background: #fff; width: 100%; min-width: 0; }
+:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+.board { background: #0f2b20; color: #fff; border-radius: 12px; padding: 12px 16px; }
+.board p { margin: 4px 0; }
+.runs { font-size: 2.4rem; font-weight: 700; }
+.runs small { font-size: 1rem; font-weight: 400; }
+.status { font-size: .85rem; }
+.status.live { color: #7ee2a8; }
+.status.offline { color: #ffd36b; }
+.over { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
+.over li { min-width: 32px; height: 32px; border-radius: 16px; background: #ffffff26; display: grid; place-items: center; }
+.over li.big { background: #1c8c5c; }
+.over li.w { background: #c0392b; }
+nav { display: flex; gap: 4px; margin: 12px 0; }
+nav button { flex: 1; padding: 8px 2px; background: var(--card); color: var(--ink); }
+nav button[aria-current] { background: var(--accent); color: #fff; }
+.list { list-style: none; padding: 0; }
+.list li { display: flex; gap: 10px; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px; overflow-wrap: anywhere; }
+.tag { color: var(--muted); min-width: 36px; }
+.result { min-width: 26px; }
+.note { color: var(--muted); }
+.row { display: flex; gap: 8px; }
+.row > button { flex-shrink: 0; }
+.row > button:not(:only-of-type) { flex: 1; }
+.sticky { position: sticky; bottom: 0; background: var(--bg); padding: 8px 0; }
+.answer { font-size: 1.1rem; }
+.login { display: grid; gap: 10px; }
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
