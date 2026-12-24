@@ -7,8 +7,7 @@ import java.util.regex.Pattern;
 public final class Moderation {
     private static final Pattern ABUSE = Pattern.compile(
             "\\b(f+u+c+k\\w*|sh+i+t+\\w*|bastard\\w*|bitch\\w*|asshole\\w*|idiot\\w*|moron\\w*|stupid|"
-            + "chutiya\\w*|madarchod|bhenchod|bhosdi\\w*|kill yourself|kys)\\b");
-
+            + "chutiya\\w*|madarchod|bhenchod|behenchod|bhosdi\\w*|gandu|harami|kill yourself|kys)\\b");
     public static boolean obviouslyAbusive(String text) {
         return ABUSE.matcher(text.toLowerCase(Locale.ROOT)).find();
     }
