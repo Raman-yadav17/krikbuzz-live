@@ -11,6 +11,7 @@ class ModerationTest {
     void blocksAbuseWithoutAi() {
         assertTrue(Moderation.obviouslyAbusive("You are an IDIOT"));
         assertTrue(Moderation.obviouslyAbusive("behenchod"));
+        assertTrue(Moderation.obviouslyAbusive("teri maa ki chut"));
     }
 
     @Test
