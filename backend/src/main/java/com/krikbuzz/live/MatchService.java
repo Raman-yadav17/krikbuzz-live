@@ -1,17 +1,28 @@
 package com.krikbuzz.live;
 
-import com.krikbuzz.ai.Llm;
-import com.krikbuzz.core.*;
-import com.krikbuzz.data.Store;
-import jakarta.annotation.PostConstruct;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Service;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.*;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import com.krikbuzz.ai.Llm;
+import com.krikbuzz.core.Ball;
+import com.krikbuzz.core.Commentary;
+import com.krikbuzz.core.MatchState;
+import com.krikbuzz.core.OverId;
+import com.krikbuzz.core.Scoring;
+import com.krikbuzz.core.Teams;
+import com.krikbuzz.data.Store;
+
+import jakarta.annotation.PostConstruct;
 
 /** The simulator and everything that happens when a ball is bowled. */
 @Service
@@ -22,7 +33,7 @@ public class MatchService {
     private final Store store;
     private final Hub hub;
     private final Llm llm;
-    private final MatchState state = new MatchState();
+    private MatchState state = new MatchState();
     private final Random random = new Random();
     /** One background thread; if the LLM falls behind, the oldest waiting ball keeps its template line. */
     private final ExecutorService commentator = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
@@ -37,6 +48,7 @@ public class MatchService {
     /** After a restart, rebuild the current innings from the stored balls. */
     @PostConstruct
     synchronized void restore() {
+        state = new MatchState();
         store.lastBall(MATCH_ID).ifPresent(last -> store.gameBalls(MATCH_ID, last.game()).stream()
                 .filter(b -> b.innings() == last.innings()).forEach(state::apply));
     }
@@ -50,7 +62,12 @@ public class MatchService {
         Ball ball = new Ball(raw.seq(), raw.game(), raw.innings(), raw.over(), raw.ballNo(), raw.runs(), raw.extra(),
                 raw.extraRuns(), raw.wicket(), raw.batter(), raw.nonStriker(), raw.bowler(), raw.totalRuns(),
                 raw.totalWickets(), raw.legalBalls(), raw.target(), Commentary.template(raw));
-        store.saveBall(MATCH_ID, ball);
+        try {
+            store.saveBall(MATCH_ID, ball);
+        } catch (DuplicateKeyException e) {
+            restore();   // another server (during a redeploy) used this seq: reload and carry on
+            throw e;
+        }
         state.apply(ball);
 
         Map<String, Object> view = Views.ball(MATCH_ID, ball);
