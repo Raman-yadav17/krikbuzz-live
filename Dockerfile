@@ -11,7 +11,8 @@ WORKDIR /app
 COPY backend/pom.xml ./
 COPY backend/src ./src
 COPY --from=web /web/dist ./src/main/resources/static
-RUN mvn -q -DskipTests package
+RUN echo '<settings><mirrors><mirror><id>google</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > /app/settings.xml
+RUN mvn -q -s /app/settings.xml -DskipTests package
 
 FROM eclipse-temurin:21-jre
 COPY --from=api /app/target/krikbuzz.jar /app.jar
