@@ -94,7 +94,7 @@ public class Hub extends TextWebSocketHandler {
         }
         Client client = new Client(session, matchId);
         clients.put(session.getId(), client);
-        client.sender = Thread.ofVirtual().start(() -> client.run(since));
+        client.sender = Thread.ofPlatform().daemon().start(() -> client.run(since));
     }
 
     @Override
