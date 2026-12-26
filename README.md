@@ -2,6 +2,8 @@
 
 A real-time cricket match centre: live scoreboard, ball-by-ball feed, predictions, leaderboard, fan chat and "Ask the match".
 
+**Live:** https://krikbuzz-live-dv2m.onrender.com
+
 Stack: React (Vite), Java 21 with Spring Boot, MySQL, native WebSockets, Groq LLM.
 
 ## Run on your computer
@@ -67,6 +69,34 @@ If the host sleeps when idle, ping `/api/health` every few minutes with an uptim
 | POST /api/matches/demo/ask | yes | `{question}` to `{answer}` |
 | POST /api/matches/demo/simulate | admin | bowls one ball immediately |
 
-## Not built yet
+## Test login
 
-Redis scale-out, AI innings summary, push notifications, offline PWA, voice.
+| Role | Email | Password |
+|---|---|---|
+| Fan | `fan@krikbuzz.test` | `CricketFan2026` |
+
+You can also sign up with any email. The admin account is set with server environment variables and its password is not in this repository.
+
+## Feature status
+
+| Item | Status |
+|---|---|
+| M1 Auth and roles | Built. Fan cannot call `simulate` (contract test) |
+| M2 Sequenced balls and scoreboard | Built and running live |
+| M3 WebSocket and replay | Built. Replay covered by a contract test. Load test: `scripts/load-test.mjs` |
+| M4 Predictions and leaderboard | Built. Double prediction covered by a contract test |
+| M5 Chat, rate limit, moderation | Built. Word list and rate limit covered by tests; the LLM check is not |
+| M6 AI commentary and Ask | Built. Every ball has a line; some are AI-written, the rest are fixed templates |
+| M7 Responsive UI and states | Built |
+| G1 Redis scale-out | Not built |
+| G2 Innings summary | Not built |
+| Bonus (push, PWA, voice) | Not built |
+
+## AI usage log
+
+| Where | How AI was used |
+|---|---|
+| Code, tests and documentation | Written by Claude (Anthropic) from the problem statement |
+| Setup and deployment | Claude guided the steps; I ran them and reported errors back |
+| Debugging | Claude diagnosed the errors (MySQL password, login crash, redeploy conflict) |
+| Inside the app | Groq (`openai/gpt-oss-20b`) for commentary, moderation and choosing the Ask category |
