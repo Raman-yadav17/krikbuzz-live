@@ -1,8 +1,15 @@
 # Architecture
 
-    React app  --REST-->  Spring Boot  --JDBC-->  MySQL
-               <--WS----  Hub  <--  Simulator (every 2.5 s)
-                                        \--> LLM (background)
+```mermaid
+flowchart LR
+    Web[React app] -- REST --> API[Spring Boot API]
+    Hub[WebSocket hub] -- balls, chat --> Web
+    Sim[Simulator, every 2.5 s] --> DB[(MySQL / TiDB)]
+    Sim --> Hub
+    API --> DB
+    Sim -. background .-> LLM[Groq LLM]
+    API -. moderation, category .-> LLM
+```
 
 ## One ball
 1. `MatchState.next` creates the ball.
@@ -34,3 +41,26 @@ Fixes: run several WebSocket servers behind a load balancer with one separate si
 - One instance only: state, rate limits and fan-out are in memory.
 - Only the last 20 simulated games are kept, so `since=0` returns those.
 - Free LLM quotas are smaller than one call per ball all day. When a call fails, the template line stays. No calls are made when nobody is connected.
+
+## Data model
+
+| Table | Key | Holds |
+|---|---|---|
+| `users` | `id`, unique `email` | name, password hash, role |
+| `balls` | (`match_id`, `seq`) | the delivery, the score after it, commentary |
+| `predictions` | (`user_id`, `match_id`, `game_no`, `innings`, `over_no`) | bucket, points |
+| `chat` | `id` | user, name, message |
+
+The primary keys enforce one ball per `seq` and one prediction per fan per over. `game_no` counts how many times the demo match has looped.
+
+## Trade-offs
+
+| Choice | Gain | Cost |
+|---|---|---|
+| Plain SQL with JdbcTemplate | Few layers, every query visible | SQL written by hand |
+| Score stored on every ball | Clients never calculate totals | Some repeated data |
+| Native WebSocket, one queue per fan | A slow phone does not delay others | Fan-out works on one server only |
+| Template line first, AI line later | The feed never waits for the LLM | A line can change after it appears |
+| Java computes Ask answers | No invented numbers | Only supported question types |
+| Moderation falls back to a word list | Chat works if the LLM is down | Weaker filtering then |
+| Free hosting | No cost | Small server that can restart or sleep |
